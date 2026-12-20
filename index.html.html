@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sidana Travels — Custom Inbound UAE Package Builder</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#111111',
+              light: '#222222',
+              dark: '#0D0D0D'
+            },
+            teal: {
+              DEFAULT: '#E52020',
+              light: '#FF4D4D',
+              dark: '#C81919'
+            },
+            brandred: {
+              DEFAULT: '#E52020',
+              hover: '#C81919',
+              soft: '#FEF2F2'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F7F7F8;
+      color: #111111;
+      font-family: 'Inter', sans-serif;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Smooth accordion / toggle transitions */
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print styling for clean PDF export */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #previewColumn {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        position: static !important;
+      }
+      #quotePreviewCard {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .page-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (replaces alert()) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+  <!-- Brand Header -->
+  <header class="bg-white text-navy shadow-sm sticky top-0 z-40 border-b-2 border-[#E52020] no-print">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="bg-white px-2 py-1 rounded-xl shrink-0 flex items-center">
+          <img src="sidanatravels -l.png" alt="Sidana Travels Logo" class="h-10 sm:h-11 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div class="hidden items-center gap-2">
+            <span class="w-9 h-9 rounded-lg bg-[#E52020] text-white font-display font-extrabold flex items-center justify-center text-lg">S</span>
+            <span class="text-lg font-display font-extrabold text-[#E52020] tracking-tight">Sidana Travels</span>
+          </div>
+        </div>
+        <div class="border-l border-slate-200 pl-3">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider bg-[#E52020]/10 text-[#E52020] border border-[#E52020]/25 px-2 py-0.5 rounded-full">UAE Inbound Package Builder</span>
+          </div>
+          <p class="text-xs text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+            <span class="font-semibold text-[#111111]">www.sidanatravels.com</span>
+            <span class="text-slate-300">|</span>
+            <span>WhatsApp: +971585316520</span>
+            <span class="hidden lg:inline text-slate-300">|</span>
+            <span class="hidden lg:inline">support@sidanatravels.com</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Action Bar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnAutoGenerate" type="button" class="inline-flex items-center gap-1.5 bg-[#E52020] hover:bg-[#C81919] text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition cursor-pointer shadow-sm">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Auto-Generate Itinerary</span>
+        </button>
+        <button id="btnCopyWhatsApp" type="button" class="inline-flex items-center gap-1.5 bg-[#111111] hover:bg-[#2A2A2A] text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition cursor-pointer shadow-sm">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>Copy WhatsApp</span>
+        </button>
+        <button id="btnPrintPdf" type="button" class="inline-flex items-center gap-1.5 bg-white hover:bg-[#F7F7F8] text-[#111111] border border-slate-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition cursor-pointer shadow-xs">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Print / PDF</span>
+        </button>
+        <button id="btnExportWord" type="button" class="inline-flex items-center gap-1.5 bg-[#E52020] hover:bg-[#C81919] text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer shadow-sm">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Export Word (.doc)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile View Switcher (Form vs Preview) -->
+  <div class="lg:hidden bg-white border-b border-slate-200 px-4 py-2 sticky top-[72px] z-30 no-print">
+    <div class="grid grid-cols-2 gap-2 bg-[#F7F7F8] p-1 rounded-xl">
+      <button id="tabBuilder" type="button" class="py-2 text-xs font-semibold rounded-lg bg-[#E52020] text-white shadow-sm transition">
+        Package Builder
+      </button>
+      <button id="tabPreview" type="button" class="py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-navy transition">
+        Live Quote Preview
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: Builder Forms (7 cols on lg) -->
+      <section id="builderColumn" class="lg:col-span-7 space-y-5 no-print">
+
+        <!-- 1. Trip Configuration Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <div class="flex items-center gap-2">
+              <i data-lucide="calendar-days" class="w-4 h-4 text-teal"></i>
+              <h2 class="text-sm font-bold text-navy uppercase tracking-wide">1. Trip Configuration & Travelers</h2>
+            </div>
+            <span id="tripDurationBadge" class="text-xs font-semibold bg-navy text-white px-2.5 py-1 rounded-full">4 Nights / 5 Days</span>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- Guest Name & Quote Reference -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Guest Name / Client Reference</label>
+                <input id="guestName" type="text" placeholder="e.g., Mr. Sharma Family" value="Mr. Sharma Family"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Quote Title (Optional)</label>
+                <input id="quoteTitle" type="text" placeholder="e.g., Dubai Family Holiday Package" value="Dubai & UAE Family Holiday Package"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal transition" />
+              </div>
+            </div>
+
+            <!-- Travel Dates -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Arrival / Check-in Date</label>
+                <input id="arrivalDate" type="date"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Departure / Check-out Date</label>
+                <input id="departureDate" type="date"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal transition" />
+              </div>
+            </div>
+
+            <!-- Adults & Children Steppers -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <!-- Adults -->
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <span class="block text-xs font-bold text-navy">Adults</span>
+                  <span class="block text-[11px] text-slate-500">Ages 12+ yrs</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="adultsDec" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 flex items-center justify-center font-bold text-navy cursor-pointer">−</button>
+                  <input id="adultsCount" type="number" min="1" max="20" value="2" class="w-12 text-center font-bold text-sm bg-transparent border-0 focus:outline-none" />
+                  <button type="button" id="adultsInc" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 flex items-center justify-center font-bold text-navy cursor-pointer">+</button>
+                </div>
+              </div>
+
+              <!-- Children -->
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <span class="block text-xs font-bold text-navy">Children</span>
+                  <span class="block text-[11px] text-slate-500">0–17 yrs (age-based rates)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="childrenDec" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 flex items-center justify-center font-bold text-navy cursor-pointer">−</button>
+                  <input id="childrenCount" type="number" min="0" max="10" value="1" class="w-12 text-center font-bold text-sm bg-transparent border-0 focus:outline-none" />
+                  <button type="button" id="childrenInc" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 flex items-center justify-center font-bold text-navy cursor-pointer">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Child Ages Container -->
+            <div id="childAgesWrapper" class="bg-teal/5 border border-teal/20 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-navy">Child Ages <span class="font-normal text-slate-500">(0–2 Free Infant • 3–11 Child Rate • 12–17 Adult Rate)</span></span>
+              </div>
+              <div id="childAgesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <!-- Pricing & Policy Toggles -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input id="toggleLumpSum" type="checkbox" class="mt-0.5 rounded border-slate-300 text-teal focus:ring-teal" />
+                <div>
+                  <span class="block text-xs font-semibold text-navy">Lump-Sum Total Only</span>
+                  <span class="block text-[11px] text-slate-500">Hide item price breakup (B2C)</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input id="togglePaymentFee" type="checkbox" class="mt-0.5 rounded border-slate-300 text-teal focus:ring-teal" />
+                <div>
+                  <span class="block text-xs font-semibold text-navy">Add 3.5% Payment Fee</span>
+                  <span class="block text-[11px] text-slate-500">Roll card/link fee into total</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                <input id="toggleTourismDirham" type="checkbox" checked class="mt-0.5 rounded border-slate-300 text-teal focus:ring-teal" />
+                <div>
+                  <span class="block text-xs font-semibold text-navy">Tourism Dirham Note</span>
+                  <span class="block text-[11px] text-slate-500">Payable directly at hotel</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Optional Hotel Section -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="includeHotel" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-teal focus:ring-teal" />
+              <i data-lucide="building-2" class="w-4 h-4 text-teal"></i>
+              <span class="text-sm font-bold text-navy uppercase tracking-wide">2. Include Hotel Accommodation (Optional)</span>
+            </label>
+            <span id="hotelBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Not Included</span>
+          </div>
+
+          <div id="hotelFields" class="p-5 space-y-4 hidden fade-in">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hotel Name</label>
+                <input id="hotelName" type="text" placeholder="e.g., Hilton Garden Inn Deira" value="Hilton Garden Inn Deira"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Room Type</label>
+                <input id="hotelRoomType" type="text" placeholder="e.g., Standard Double Room" value="Standard Double Room"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Rooms</label>
+                <input id="hotelRooms" type="number" min="1" max="20" value="1"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Meal Plan</label>
+                <select id="hotelMealPlan" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal bg-white">
+                  <option value="Room Only">Room Only</option>
+                  <option value="Bed & Breakfast" selected>Bed & Breakfast</option>
+                  <option value="Half Board">Half Board</option>
+                  <option value="Full Board">Full Board</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Check-in</label>
+                <input id="hotelCheckIn" type="date"
+                  class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Check-out</label>
+                <input id="hotelCheckOut" type="date"
+                  class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cost Mode</label>
+                <select id="hotelCostMode" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal">
+                  <option value="total">Total Hotel Cost (AED)</option>
+                  <option value="perNight">Per Room / Night (AED)</option>
+                </select>
+              </div>
+              <div>
+                <label id="hotelCostLabel" class="block text-xs font-semibold text-slate-600 mb-1">Total Hotel Cost (AED)</label>
+                <input id="hotelCostValue" type="number" min="0" step="10" value="1600"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+              <div class="text-right sm:text-left">
+                <span class="block text-[11px] text-slate-500">Calculated Stay Total</span>
+                <span id="hotelCalculatedTotal" class="text-base font-bold text-navy">AED 1,600</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Optional Flight Section -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="includeFlight" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-teal focus:ring-teal" />
+              <i data-lucide="plane" class="w-4 h-4 text-teal"></i>
+              <span class="text-sm font-bold text-navy uppercase tracking-wide">3. Include Flight Details (Optional)</span>
+            </label>
+            <span id="flightBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Not Included</span>
+          </div>
+
+          <div id="flightFields" class="p-5 space-y-4 hidden fade-in">
+            <!-- Arrival Flight -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Arrival Airline & Flight No.</label>
+                <input id="flightArrNo" type="text" placeholder="e.g., Emirates EK 501" value="Emirates EK 501"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Arrival Airport & Date/Time</label>
+                <input id="flightArrDetails" type="text" placeholder="e.g., DXB Terminal 3 • 10:30 AM" value="DXB Terminal 3 • 10:30 AM"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+            </div>
+
+            <!-- Departure Flight -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Departure Airline & Flight No.</label>
+                <input id="flightDepNo" type="text" placeholder="e.g., Emirates EK 502" value="Emirates EK 502"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Departure Airport & Date/Time</label>
+                <input id="flightDepDetails" type="text" placeholder="e.g., DXB Terminal 3 • 04:45 PM" value="DXB Terminal 3 • 04:45 PM"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+            </div>
+
+            <!-- Baggage & Total Flight Cost -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Baggage Allowance</label>
+                <input id="flightBaggage" type="text" placeholder="e.g., 20kg Check-in + 7kg Cabin" value="20kg Check-in + 7kg Cabin"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Total Flight Cost (AED)</label>
+                <input id="flightCost" type="number" min="0" step="10" value="3200"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Day-Wise Itinerary Builder -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+            <div class="flex items-center gap-2">
+              <i data-lucide="map" class="w-4 h-4 text-teal"></i>
+              <h2 class="text-sm font-bold text-navy uppercase tracking-wide">4. Day-Wise Itinerary Builder</h2>
+            </div>
+            <button id="btnAutoGenerateInline" type="button" class="text-xs font-semibold text-teal hover:text-teal-dark inline-flex items-center gap-1 cursor-pointer">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              Re-fill Suggested Plan
+            </button>
+          </div>
+
+          <div id="daysContainer" class="p-4 sm:p-5 space-y-4">
+            <!-- Day cards rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- 5. Inclusions, Exclusions & Terms -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2 bg-slate-50/70">
+            <i data-lucide="shield-check" class="w-4 h-4 text-teal"></i>
+            <h2 class="text-sm font-bold text-navy uppercase tracking-wide">5. Inclusions, Exclusions & Terms</h2>
+          </div>
+          <div class="p-5 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Package Inclusions (one per line)</label>
+              <textarea id="inclusionsText" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal">Sightseeing & attraction tickets as specified in the day-wise itinerary
+All applicable UAE taxes on tours & services listed above
+24/7 on-trip WhatsApp assistance from Sidana Travels (+971585316520)</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Exclusions (one per line)</label>
+              <textarea id="exclusionsText" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal">UAE Tourist Visa (available on request at additional cost)
+Meals, beverages & personal expenses not specifically mentioned
+Early check-in / late check-out at hotels unless pre-booked</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Standard Terms & Conditions</label>
+              <textarea id="termsText" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal">Prices quoted are subject to availability at the time of confirmation.
+Booking policy: Non-refundable once tickets, hotels, or flights are issued.
+Visa & immigration approval is at the sole discretion of UAE immigration authorities.</textarea>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Live Client-Ready Quote Preview (5 cols on lg) -->
+      <aside id="previewColumn" class="lg:col-span-5 hidden lg:block lg:sticky lg:top-[84px]">
+        <div id="quotePreviewCard" class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+          <!-- Preview Header (Clean White Letterhead with Sidana Red Accent) -->
+          <div class="bg-white text-[#111111] px-6 py-5 border-b-2 border-[#E52020]">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <img src="sidanatravels -l.png" alt="Sidana Travels Logo" class="h-9 sm:h-10 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+                <div class="hidden font-display text-xl font-extrabold tracking-tight text-[#E52020]">SIDANA TRAVELS</div>
+                <p class="text-[11px] text-slate-600 font-semibold mt-1">Custom Inbound UAE Packages</p>
+              </div>
+              <div class="text-right text-[11px] text-slate-600 leading-relaxed">
+                <div class="text-[#111111] font-bold">www.sidanatravels.com</div>
+                <div>WhatsApp: +971585316520</div>
+                <div>support@sidanatravels.com</div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div id="prevQuoteTitle" class="text-sm font-extrabold text-[#111111]">Dubai & UAE Family Holiday Package</div>
+                <div id="prevGuestName" class="text-xs text-slate-600">Prepared for: Mr. Sharma Family</div>
+              </div>
+              <span id="prevDurationBadge" class="text-xs font-bold bg-[#E52020] text-white px-3 py-1 rounded-full">4 Nights / 5 Days</span>
+            </div>
+          </div>
+
+          <!-- Preview Body -->
+          <div class="p-5 sm:p-6 space-y-5 max-h-[calc(100vh-220px)] overflow-y-auto">
+            <!-- Trip Summary Chips -->
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <span class="block text-[10px] uppercase tracking-wider font-semibold text-slate-500">Travel Dates</span>
+                <span id="prevDates" class="block font-bold text-navy mt-0.5">—</span>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <span class="block text-[10px] uppercase tracking-wider font-semibold text-slate-500">Travelers</span>
+                <span id="prevTravelers" class="block font-bold text-navy mt-0.5">—</span>
+              </div>
+            </div>
+
+            <!-- Optional Hotel Preview Card -->
+            <div id="prevHotelCard" class="hidden rounded-xl border border-teal/30 bg-teal/5 p-4 page-break-inside-avoid">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-navy uppercase tracking-wide">
+                  <i data-lucide="building-2" class="w-4 h-4 text-teal"></i>
+                  Hotel Accommodation
+                </div>
+                <span id="prevHotelMeal" class="text-[11px] font-semibold bg-white border border-teal/30 text-teal-dark px-2 py-0.5 rounded-full"></span>
+              </div>
+              <div id="prevHotelName" class="text-sm font-bold text-navy"></div>
+              <div id="prevHotelMeta" class="text-xs text-slate-600 mt-0.5"></div>
+            </div>
+
+            <!-- Optional Flight Preview Card -->
+            <div id="prevFlightCard" class="hidden rounded-xl border border-navy/20 bg-slate-50 p-4 page-break-inside-avoid">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-navy uppercase tracking-wide mb-2">
+                <i data-lucide="plane" class="w-4 h-4 text-navy"></i>
+                Flight Details
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span class="text-[10px] uppercase font-semibold text-slate-500">Arrival</span>
+                  <div id="prevFlightArrNo" class="font-bold text-navy"></div>
+                  <div id="prevFlightArrDetails" class="text-slate-600"></div>
+                </div>
+                <div>
+                  <span class="text-[10px] uppercase font-semibold text-slate-500">Departure</span>
+                  <div id="prevFlightDepNo" class="font-bold text-navy"></div>
+                  <div id="prevFlightDepDetails" class="text-slate-600"></div>
+                </div>
+              </div>
+              <div id="prevFlightBaggage" class="text-[11px] text-slate-600 mt-2 pt-2 border-t border-slate-200"></div>
+            </div>
+
+            <!-- Day-by-Day Timeline -->
+            <div>
+              <h3 class="text-xs font-bold text-navy uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <i data-lucide="list-ordered" class="w-4 h-4 text-teal"></i>
+                Day-Wise Itinerary
+              </h3>
+              <div id="prevItineraryTimeline" class="space-y-3"></div>
+            </div>
+
+            <!-- Pricing Summary -->
+            <div class="rounded-xl border-2 border-navy/15 bg-slate-50 p-4 page-break-inside-avoid">
+              <h3 class="text-xs font-bold text-navy uppercase tracking-wider mb-2.5">Package Price Summary (AED)</h3>
+              <div id="prevPricingBreakup" class="space-y-1.5 text-xs mb-3"></div>
+              <div class="flex items-center justify-between pt-2.5 border-t border-slate-300">
+                <div>
+                  <span class="block text-sm font-extrabold text-navy">Grand Total</span>
+                  <span id="prevPriceNote" class="block text-[11px] text-slate-500"></span>
+                </div>
+                <div id="prevGrandTotal" class="text-xl font-display font-extrabold text-teal-dark">AED 0</div>
+              </div>
+            </div>
+
+            <!-- Inclusions / Exclusions / Terms -->
+            <div class="space-y-3 text-[11px] text-slate-600 leading-relaxed pt-2 border-t border-slate-200 page-break-inside-avoid">
+              <div>
+                <h4 class="font-bold text-navy uppercase tracking-wide mb-1">Inclusions</h4>
+                <ul id="prevInclusions" class="list-disc pl-4 space-y-0.5"></ul>
+              </div>
+              <div>
+                <h4 class="font-bold text-navy uppercase tracking-wide mb-1">Exclusions</h4>
+                <ul id="prevExclusions" class="list-disc pl-4 space-y-0.5"></ul>
+              </div>
+              <div>
+                <h4 class="font-bold text-navy uppercase tracking-wide mb-1">Terms & Conditions</h4>
+                <ul id="prevTerms" class="list-disc pl-4 space-y-0.5"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. PRE-LOADED UAE ACTIVITY CATALOG
+    // =========================================================================
+    const ACTIVITY_CATALOG = [
+      { id: 'burj_khalifa', name: 'Burj Khalifa At The Top (124th & 125th Floor)', adultPrice: 170, childPrice: 135, type: 'activity', familyFriendly: true },
+      { id: 'dubai_aquarium', name: 'Dubai Mall Aquarium & Underwater Zoo', adultPrice: 170, childPrice: 170, type: 'activity', familyFriendly: true },
+      { id: 'view_palm', name: 'The View at The Palm', adultPrice: 99, childPrice: 75, type: 'activity', familyFriendly: true },
+      { id: 'desert_safari_std', name: 'Standard Desert Safari with BBQ Dinner', adultPrice: 120, childPrice: 100, type: 'activity', familyFriendly: true },
+      { id: 'desert_safari_prem', name: 'Premium / Upgraded Desert Safari', adultPrice: 185, childPrice: 150, type: 'activity', familyFriendly: true },
+      { id: 'dhow_std', name: 'Standard Marina / Creek Dhow Cruise with Dinner', adultPrice: 120, childPrice: 95, type: 'activity', familyFriendly: true },
+      { id: 'dhow_prem', name: 'Upgraded Marina Dhow Cruise', adultPrice: 185, childPrice: 140, type: 'activity', familyFriendly: true },
+      { id: 'aquaventure', name: 'Aquaventure Waterpark Super Pass', adultPrice: 325, childPrice: 275, type: 'activity', familyFriendly: true },
+      { id: 'seaworld', name: 'SeaWorld Abu Dhabi', adultPrice: 325, childPrice: 275, type: 'activity', familyFriendly: true },
+      { id: 'warner_bros', name: 'Warner Bros. World Abu Dhabi', adultPrice: 299, childPrice: 250, type: 'activity', familyFriendly: true },
+      { id: 'miracle_garden', name: 'Dubai Miracle Garden (Seasonal)', adultPrice: 90, childPrice: 75, type: 'activity', familyFriendly: true },
+      { id: 'global_village', name: 'Global Village (Seasonal)', adultPrice: 25, childPrice: 25, type: 'activity', familyFriendly: true },
+      { id: 'dolphinarium_std', name: 'Dubai Dolphinarium (Standard)', adultPrice: 85, childPrice: 60, type: 'activity', familyFriendly: true },
+      { id: 'dolphinarium_vip', name: 'Dubai Dolphinarium (VIP)', adultPrice: 115, childPrice: 75, type: 'activity', familyFriendly: true },
+      { id: 'airport_transfer', name: 'Private Airport Pickup / Drop-off', adultPrice: 250, childPrice: 0, type: 'flat', familyFriendly: true },
+      { id: 'full_day_chauffeur', name: 'Full-Day Private Chauffeur / Transfer', adultPrice: 550, childPrice: 0, type: 'flat', familyFriendly: true },
+      { id: 'dubai_city_tour', name: 'Dubai City Tour (Half Day)', adultPrice: 100, childPrice: 80, type: 'activity', familyFriendly: true },
+      { id: 'abudhabi_city_tour', name: 'Abu Dhabi City Tour with Grand Mosque', adultPrice: 150, childPrice: 120, type: 'activity', familyFriendly: true },
+      { id: 'free_time_mall', name: 'Free Time / Shopping at Dubai Mall & Fountain Show', adultPrice: 0, childPrice: 0, type: 'activity', familyFriendly: true }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      guestName: 'Mr. Sharma Family',
+      quoteTitle: 'Dubai & UAE Family Holiday Package',
+      arrivalDate: '',
+      departureDate: '',
+      nights: 4,
+      daysCount: 5,
+      adults: 2,
+      children: 1,
+      childAges: [7],
+      lumpSumOnly: false,
+      addPaymentFee: false,
+      includeTourismDirham: true,
+      hotel: {
+        enabled: false,
+        name: 'Hilton Garden Inn Deira',
+        roomType: 'Standard Double Room',
+        rooms: 1,
+        mealPlan: 'Bed & Breakfast',
+        checkIn: '',
+        checkOut: '',
+        costMode: 'total',
+        costValue: 1600
+      },
+      flight: {
+        enabled: false,
+        arrNo: 'Emirates EK 501',
+        arrDetails: 'DXB Terminal 3 • 10:30 AM',
+        depNo: 'Emirates EK 502',
+        depDetails: 'DXB Terminal 3 • 04:45 PM',
+        baggage: '20kg Check-in + 7kg Cabin',
+        cost: 3200
+      },
+      days: [] // Each day: { dayNum, dateStr, title, notes, pickupTime, items: [{ id, name, adultPrice, childPrice, pricingType: 'per_person'|'flat', qty }] }
+    };
+
+    // =========================================================================
+    // 3. HELPER FUNCTIONS
+    // =========================================================================
+    function formatAED(num) {
+      return 'AED ' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function formatDisplayDate(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return isoStr;
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function addDays(isoStr, daysToAdd) {
+      const d = new Date(isoStr + 'T00:00:00');
+      d.setDate(d.getDate() + daysToAdd);
+      return d.toISOString().split('T')[0];
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? 'bg-navy text-white border-teal' : 'bg-rose-600 text-white border-rose-400';
+      toast.className = `${bg} border-l-4 px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function getTravelerBreakdown() {
+      let paidAdults = state.adults;
+      let paidChildren = 0;
+      let freeInfants = 0;
+
+      state.childAges.forEach(age => {
+        const a = parseInt(age, 10) || 0;
+        if (a < 3) freeInfants++;
+        else if (a <= 11) paidChildren++;
+        else paidAdults++; // 12+ charged at adult rate
+      });
+
+      return { paidAdults, paidChildren, freeInfants };
+    }
+
+    function getHotelTotal() {
+      if (!state.hotel.enabled) return 0;
+      const val = Number(state.hotel.costValue) || 0;
+      if (state.hotel.costMode === 'perNight') {
+        const rooms = Math.max(1, Number(state.hotel.rooms) || 1);
+        const nights = Math.max(1, state.nights);
+        return val * rooms * nights;
+      }
+      return val;
+    }
+
+    function getFlightTotal() {
+      if (!state.flight.enabled) return 0;
+      return Number(state.flight.cost) || 0;
+    }
+
+    function calculatePricing() {
+      const { paidAdults, paidChildren, freeInfants } = getTravelerBreakdown();
+      let activitiesTotal = 0;
+      let transfersTotal = 0;
+
+      state.days.forEach(day => {
+        day.items.forEach(item => {
+          if (item.pricingType === 'flat') {
+            transfersTotal += (Number(item.adultPrice) || 0) * (Number(item.qty) || 1);
+          } else {
+            const adultSum = paidAdults * (Number(item.adultPrice) || 0);
+            const childSum = paidChildren * (Number(item.childPrice) || 0);
+            activitiesTotal += adultSum + childSum;
+          }
+        });
+      });
+
+      const hotelTotal = getHotelTotal();
+      const flightTotal = getFlightTotal();
+      const subtotal = activitiesTotal + transfersTotal + hotelTotal + flightTotal;
+      const paymentFee = state.addPaymentFee ? subtotal * 0.035 : 0;
+      const grandTotal = subtotal + paymentFee;
+
+      return {
+        paidAdults,
+        paidChildren,
+        freeInfants,
+        activitiesTotal,
+        transfersTotal,
+        hotelTotal,
+        flightTotal,
+        subtotal,
+        paymentFee,
+        grandTotal
+      };
+    }
+
+    // =========================================================================
+    // 4. AUTO-GENERATE SUGGESTED ITINERARY
+    // =========================================================================
+    function createItemFromCatalog(id) {
+      const found = ACTIVITY_CATALOG.find(a => a.id === id);
+      if (!found) return null;
+      return {
+        uid: 'item_' + Math.random().toString(36).slice(2, 9),
+        name: found.name,
+        adultPrice: found.adultPrice,
+        childPrice: found.childPrice,
+        pricingType: found.type === 'flat' ? 'flat' : 'per_person',
+        qty: 1
+      };
+    }
+
+    function autoGenerateItinerary(showNotification = true) {
+      const hasKids = state.children > 0;
+      const templates = [
+        {
+          title: 'Arrival in Dubai & Evening Dhow Cruise',
+          pickupTime: '07:00 PM',
+          notes: 'Smooth airport arrival and hotel check-in, followed by a relaxing dinner cruise along Dubai Marina or Creek.',
+          items: ['airport_transfer', 'dhow_std']
+        },
+        {
+          title: 'Dubai City Tour & Burj Khalifa Experience',
+          pickupTime: '09:00 AM',
+          notes: hasKids
+            ? 'Explore iconic Dubai landmarks in the morning, then visit Dubai Mall Aquarium and Burj Khalifa At The Top.'
+            : 'Guided half-day Dubai City Tour covering Old & New Dubai, followed by Burj Khalifa 124th/125th floor and Fountain Show.',
+          items: hasKids ? ['dubai_city_tour', 'dubai_aquarium', 'burj_khalifa'] : ['dubai_city_tour', 'burj_khalifa', 'free_time_mall']
+        },
+        {
+          title: 'Palm Jumeirah & Evening Desert Safari',
+          pickupTime: '03:00 PM',
+          notes: 'Morning scenic views at The View at The Palm. Afternoon thrilling dune bashing, camel ride, live shows & BBQ dinner in the desert.',
+          items: ['view_palm', hasKids ? 'desert_safari_std' : 'desert_safari_prem']
+        },
+        {
+          title: hasKids ? 'Family Attractions Day (Miracle Garden & Global Village)' : 'Abu Dhabi City Tour & Grand Mosque',
+          pickupTime: '10:00 AM',
+          notes: hasKids
+            ? 'Fun-filled family day with Dubai Dolphinarium or Miracle Garden followed by evening cultural fun at Global Village.'
+            : 'Full-day excursion to the UAE capital including Sheikh Zayed Grand Mosque and Corniche photo stops.',
+          items: hasKids ? ['miracle_garden', 'global_village'] : ['abudhabi_city_tour']
+        },
+        {
+          title: 'Departure & Airport Drop-off',
+          pickupTime: 'As per flight time',
+          notes: 'Breakfast and leisure morning for last-minute shopping before private transfer to the airport.',
+          items: ['free_time_mall', 'airport_transfer']
+        }
+      ];
+
+      state.days = [];
+      for (let i = 0; i < state.daysCount; i++) {
+        const dateStr = state.arrivalDate ? addDays(state.arrivalDate, i) : '';
+        let tpl;
+        if (i === 0) {
+          tpl = templates[0];
+        } else if (i === state.daysCount - 1 && state.daysCount > 1) {
+          tpl = templates[4];
+        } else {
+          const midIndex = ((i - 1) % 3) + 1;
+          tpl = templates[midIndex];
+        }
+
+        const mappedItems = tpl.items.map(createItemFromCatalog).filter(Boolean);
+        state.days.push({
+          dayNum: i + 1,
+          dateStr,
+          title: tpl.title,
+          pickupTime: tpl.pickupTime,
+          notes: tpl.notes,
+          items: mappedItems
+        });
+      }
+
+      renderDaysBuilder();
+      renderPreview();
+      if (showNotification) {
+        showToast(`Auto-generated ${state.daysCount}-day ${hasKids ? 'family-friendly ' : ''}UAE itinerary!`);
+      }
+    }
+
+    // Sync day slots when dates change without wiping existing items
+    function syncDaysCount() {
+      const start = new Date(state.arrivalDate + 'T00:00:00');
+      const end = new Date(state.departureDate + 'T00:00:00');
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) return;
+
+      let diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) {
+        state.departureDate = addDays(state.arrivalDate, 1);
+        document.getElementById('departureDate').value = state.departureDate;
+        diffDays = 1;
+      }
+
+      state.nights = Math.max(0, diffDays);
+      state.daysCount = Math.max(1, diffDays + 1);
+
+      const newDays = [];
+      for (let i = 0; i < state.daysCount; i++) {
+        const existing = state.days[i];
+        const dateStr = addDays(state.arrivalDate, i);
+        if (existing) {
+          existing.dayNum = i + 1;
+          existing.dateStr = dateStr;
+          newDays.push(existing);
+        } else {
+          newDays.push({
+            dayNum: i + 1,
+            dateStr,
+            title: i === state.daysCount - 1 ? 'Departure Day' : `Day ${i + 1} Sightseeing`,
+            pickupTime: '09:30 AM',
+            notes: '',
+            items: []
+          });
+        }
+      }
+      state.days = newDays;
+
+      // Keep hotel dates synced if not manually overridden
+      if (!state.hotel.checkIn) state.hotel.checkIn = state.arrivalDate;
+      if (!state.hotel.checkOut) state.hotel.checkOut = state.departureDate;
+      document.getElementById('hotelCheckIn').value = state.hotel.checkIn;
+      document.getElementById('hotelCheckOut').value = state.hotel.checkOut;
+
+      updateDurationBadges();
+      renderDaysBuilder();
+      renderPreview();
+    }
+
+    function updateDurationBadges() {
+      const label = `${state.nights} Night${state.nights !== 1 ? 's' : ''} / ${state.daysCount} Day${state.daysCount !== 1 ? 's' : ''}`;
+      document.getElementById('tripDurationBadge').textContent = label;
+      document.getElementById('prevDurationBadge').textContent = label;
+    }
+
+    // =========================================================================
+    // 5. RENDERING: CHILD AGES
+    // =========================================================================
+    function renderChildAges() {
+      const wrapper = document.getElementById('childAgesWrapper');
+      const grid = document.getElementById('childAgesGrid');
+
+      if (state.children <= 0) {
+        wrapper.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      while (state.childAges.length < state.children) state.childAges.push(6);
+      state.childAges = state.childAges.slice(0, state.children);
+
+      grid.innerHTML = state.childAges.map((age, idx) => {
+        const tag = age < 3 ? 'Free' : (age <= 11 ? 'Child' : 'Adult');
+        const tagColor = age < 3 ? 'text-emerald-700' : (age <= 11 ? 'text-teal-700' : 'text-amber-700');
+        let options = '';
+        for (let a = 0; a <= 17; a++) {
+          options += `<option value="${a}" ${a === age ? 'selected' : ''}>${a} yr${a !== 1 ? 's' : ''}</option>`;
+        }
+        return `
+          <div class="bg-white rounded-lg border border-slate-200 p-2">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-semibold text-navy">Child ${idx + 1}</span>
+              <span class="text-[10px] font-bold ${tagColor}">${tag}</span>
+            </div>
+            <select data-child-index="${idx}" class="child-age-select w-full text-xs border border-slate-300 rounded-md px-1.5 py-1 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-teal">
+              ${options}
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.child-age-select').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const i = parseInt(e.target.dataset.childIndex, 10);
+          state.childAges[i] = parseInt(e.target.value, 10);
+          renderChildAges();
+          renderPreview();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. RENDERING: DAY-WISE BUILDER
+    // =========================================================================
+    function renderDaysBuilder() {
+      const container = document.getElementById('daysContainer');
+      const catalogOptions = ACTIVITY_CATALOG.map(a =>
+        `<option value="${a.id}">${a.name} (${a.type === 'flat' ? 'AED ' + a.adultPrice + ' flat' : 'A:' + a.adultPrice + ' / C:' + a.childPrice})</option>`
+      ).join('');
+
+      container.innerHTML = state.days.map((day, dIdx) => {
+        const itemsHtml = day.items.map((item, iIdx) => `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+            <div class="flex-1 min-w-0">
+              <input type="text" value="${item.name.replace(/"/g, '&quot;')}" data-day="${dIdx}" data-item="${iIdx}" data-field="name"
+                class="item-edit w-full bg-transparent text-xs font-semibold text-navy focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal rounded px-1 py-0.5" />
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500">
+                ${item.pricingType === 'flat' ? `
+                  <span class="inline-flex items-center gap-1">Flat AED
+                    <input type="number" min="0" value="${item.adultPrice}" data-day="${dIdx}" data-item="${iIdx}" data-field="adultPrice"
+                      class="item-edit w-16 bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-semibold text-navy" />
+                  </span>
+                ` : `
+                  <span class="inline-flex items-center gap-1">Adult AED
+                    <input type="number" min="0" value="${item.adultPrice}" data-day="${dIdx}" data-item="${iIdx}" data-field="adultPrice"
+                      class="item-edit w-14 bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-semibold text-navy" />
+                  </span>
+                  <span class="inline-flex items-center gap-1">Child AED
+                    <input type="number" min="0" value="${item.childPrice}" data-day="${dIdx}" data-item="${iIdx}" data-field="childPrice"
+                      class="item-edit w-14 bg-white border border-slate-300 rounded px-1 py-0.5 text-[11px] font-semibold text-navy" />
+                  </span>
+                `}
+              </div>
+            </div>
+            <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
+              <button type="button" data-day="${dIdx}" data-item="${iIdx}" class="btn-move-up p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer" title="Move up">
+                <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-day="${dIdx}" data-item="${iIdx}" class="btn-move-down p-1 rounded hover:bg-slate-200 text-slate-500 cursor-pointer" title="Move down">
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-day="${dIdx}" data-item="${iIdx}" class="btn-remove-item p-1 rounded hover:bg-rose-100 text-rose-600 cursor-pointer" title="Remove">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-xs">
+            <div class="bg-slate-100/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200">
+              <div class="flex items-center gap-2">
+                <span class="bg-navy text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">Day ${day.dayNum}</span>
+                <span class="text-xs font-medium text-slate-500">${formatDisplayDate(day.dateStr)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-[11px] text-slate-500">Pickup:</label>
+                <input type="text" value="${(day.pickupTime || '').replace(/"/g, '&quot;')}" data-day="${dIdx}" data-field="pickupTime" placeholder="e.g., 09:00 AM"
+                  class="day-edit w-28 text-[11px] bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-teal" />
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div>
+                <input type="text" value="${(day.title || '').replace(/"/g, '&quot;')}" data-day="${dIdx}" data-field="title" placeholder="Day Title (e.g., Dubai City Tour & Burj Khalifa)"
+                  class="day-edit w-full font-bold text-sm text-navy border-b border-slate-200 pb-1 focus:outline-none focus:border-teal" />
+              </div>
+
+              <div>
+                <textarea rows="2" data-day="${dIdx}" data-field="notes" placeholder="Short description or special instructions for this day..."
+                  class="day-edit w-full text-xs text-slate-600 bg-slate-50 rounded-xl border border-slate-200 p-2 focus:outline-none focus:ring-1 focus:ring-teal">${day.notes || ''}</textarea>
+              </div>
+
+              <!-- Activities List -->
+              <div class="space-y-2">
+                ${itemsHtml || `<p class="text-[11px] text-slate-400 italic py-1">No activities added yet for Day ${day.dayNum}.</p>`}
+              </div>
+
+              <!-- Add from Catalog or Custom -->
+              <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+                <select id="catalogSelect_${dIdx}" class="flex-1 text-xs border border-slate-300 rounded-xl px-2.5 py-2 bg-white focus:outline-none focus:ring-1 focus:ring-teal">
+                  <option value="">+ Select activity from UAE catalog...</option>
+                  ${catalogOptions}
+                </select>
+                <button type="button" data-day="${dIdx}" class="btn-add-catalog bg-teal hover:bg-teal-dark text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer shrink-0">
+                  Add
+                </button>
+                <button type="button" data-day="${dIdx}" class="btn-add-custom bg-white border border-navy/30 hover:bg-slate-50 text-navy text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer shrink-0">
+                  + Custom
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Attach listeners
+      container.querySelectorAll('.day-edit').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const d = parseInt(e.target.dataset.day, 10);
+          state.days[d][e.target.dataset.field] = e.target.value;
+          renderPreview();
+        });
+      });
+
+      container.querySelectorAll('.item-edit').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const d = parseInt(e.target.dataset.day, 10);
+          const i = parseInt(e.target.dataset.item, 10);
+          const field = e.target.dataset.field;
+          state.days[d].items[i][field] = (field === 'adultPrice' || field === 'childPrice')
+            ? Number(e.target.value) || 0
+            : e.target.value;
+          renderPreview();
+        });
+      });
+
+      container.querySelectorAll('.btn-add-catalog').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = parseInt(btn.dataset.day, 10);
+          const sel = document.getElementById(`catalogSelect_${d}`);
+          if (!sel.value) return;
+          const item = createItemFromCatalog(sel.value);
+          if (item) {
+            state.days[d].items.push(item);
+            renderDaysBuilder();
+            renderPreview();
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-add-custom').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = parseInt(btn.dataset.day, 10);
+          state.days[d].items.push({
+            uid: 'custom_' + Math.random().toString(36).slice(2, 9),
+            name: 'Custom Activity / Transfer',
+            adultPrice: 0,
+            childPrice: 0,
+            pricingType: 'flat',
+            qty: 1
+          });
+          renderDaysBuilder();
+          renderPreview();
+        });
+      });
+
+      container.querySelectorAll('.btn-remove-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = parseInt(btn.dataset.day, 10);
+          const i = parseInt(btn.dataset.item, 10);
+          state.days[d].items.splice(i, 1);
+          renderDaysBuilder();
+          renderPreview();
+        });
+      });
+
+      container.querySelectorAll('.btn-move-up').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = parseInt(btn.dataset.day, 10);
+          const i = parseInt(btn.dataset.item, 10);
+          if (i > 0) {
+            const arr = state.days[d].items;
+            [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+            renderDaysBuilder();
+            renderPreview();
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-move-down').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = parseInt(btn.dataset.day, 10);
+          const i = parseInt(btn.dataset.item, 10);
+          const arr = state.days[d].items;
+          if (i < arr.length - 1) {
+            [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+            renderDaysBuilder();
+            renderPreview();
+          }
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. RENDERING: LIVE QUOTE PREVIEW
+    // =========================================================================
+    function renderPreview() {
+      document.getElementById('prevQuoteTitle').textContent = state.quoteTitle || 'Custom UAE Package';
+      document.getElementById('prevGuestName').textContent = state.guestName ? `Prepared for: ${state.guestName}` : 'Prepared for: Valued Guest';
+      document.getElementById('prevDates').textContent = `${formatDisplayDate(state.arrivalDate)} – ${formatDisplayDate(state.departureDate)}`;
+
+      let travelersText = `${state.adults} Adult${state.adults !== 1 ? 's' : ''}`;
+      if (state.children > 0) {
+        travelersText += `, ${state.children} Child${state.children !== 1 ? 'ren' : ''} (Age: ${state.childAges.join(', ')})`;
+      }
+      document.getElementById('prevTravelers').textContent = travelersText;
+
+      // Hotel calculated label
+      const hotelTotal = getHotelTotal();
+      document.getElementById('hotelCalculatedTotal').textContent = formatAED(hotelTotal);
+
+      // Hotel Preview Card
+      const prevHotelCard = document.getElementById('prevHotelCard');
+      if (state.hotel.enabled) {
+        prevHotelCard.classList.remove('hidden');
+        document.getElementById('prevHotelName').textContent = state.hotel.name || 'Hotel Accommodation';
+        document.getElementById('prevHotelMeal').textContent = state.hotel.mealPlan;
+        document.getElementById('prevHotelMeta').textContent =
+          `${state.hotel.rooms} × ${state.hotel.roomType} • Check-in: ${formatDisplayDate(state.hotel.checkIn)} | Check-out: ${formatDisplayDate(state.hotel.checkOut)}`;
+      } else {
+        prevHotelCard.classList.add('hidden');
+      }
+
+      // Flight Preview Card
+      const prevFlightCard = document.getElementById('prevFlightCard');
+      if (state.flight.enabled) {
+        prevFlightCard.classList.remove('hidden');
+        document.getElementById('prevFlightArrNo').textContent = state.flight.arrNo || '—';
+        document.getElementById('prevFlightArrDetails').textContent = state.flight.arrDetails || '—';
+        document.getElementById('prevFlightDepNo').textContent = state.flight.depNo || '—';
+        document.getElementById('prevFlightDepDetails').textContent = state.flight.depDetails || '—';
+        document.getElementById('prevFlightBaggage').textContent = state.flight.baggage ? `Baggage Allowance: ${state.flight.baggage}` : '';
+      } else {
+        prevFlightCard.classList.add('hidden');
+      }
+
+      // Day-by-Day Timeline
+      const timeline = document.getElementById('prevItineraryTimeline');
+      timeline.innerHTML = state.days.map((day, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === state.days.length - 1;
+        const autoBadges = [];
+
+        if (isFirst && state.flight.enabled) {
+          autoBadges.push(`<span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-navy/10 text-navy px-2 py-0.5 rounded-full">✈ Arrival: ${state.flight.arrNo} (${state.flight.arrDetails})</span>`);
+        }
+        if (isFirst && state.hotel.enabled) {
+          autoBadges.push(`<span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-teal/15 text-teal-dark px-2 py-0.5 rounded-full">🏨 Check-in: ${state.hotel.name} (${state.hotel.mealPlan})</span>`);
+        }
+        if (!isFirst && !isLast && state.hotel.enabled) {
+          autoBadges.push(`<span class="inline-flex items-center gap-1 text-[10px] font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">🏨 Overnight Stay: ${state.hotel.name}</span>`);
+        }
+        if (isLast && state.hotel.enabled) {
+          autoBadges.push(`<span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-teal/15 text-teal-dark px-2 py-0.5 rounded-full">🏨 Check-out: ${state.hotel.name}</span>`);
+        }
+        if (isLast && state.flight.enabled) {
+          autoBadges.push(`<span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-navy/10 text-navy px-2 py-0.5 rounded-full">✈ Departure: ${state.flight.depNo} (${state.flight.depDetails})</span>`);
+        }
+
+        const itemsList = day.items.map(item => `<li class="text-xs text-slate-700">${item.name}</li>`).join('');
+
+        return `
+          <div class="border border-slate-200 rounded-xl p-3.5 bg-white page-break-inside-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold bg-navy text-white px-2 py-0.5 rounded-md">Day ${day.dayNum}</span>
+                <span class="text-xs font-bold text-navy">${day.title || 'Day ' + day.dayNum}</span>
+              </div>
+              <span class="text-[11px] text-slate-500">${formatDisplayDate(day.dateStr)}${day.pickupTime ? ' • ' + day.pickupTime : ''}</span>
+            </div>
+            ${autoBadges.length ? `<div class="flex flex-wrap gap-1.5 my-2">${autoBadges.join('')}</div>` : ''}
+            ${day.notes ? `<p class="text-[11px] text-slate-500 mb-1.5">${day.notes}</p>` : ''}
+            ${itemsList ? `<ul class="list-disc pl-4 space-y-0.5 mt-1">${itemsList}</ul>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Pricing Summary
+      const pricing = calculatePricing();
+      const breakupEl = document.getElementById('prevPricingBreakup');
+      if (state.lumpSumOnly) {
+        breakupEl.innerHTML = `<div class="text-xs text-slate-500 italic">Complete package total (itemized breakup hidden as per quote setting).</div>`;
+      } else {
+        const rows = [];
+        rows.push(`<div class="flex justify-between"><span class="text-slate-600">Tours & Activities (${pricing.paidAdults}A / ${pricing.paidChildren}C${pricing.freeInfants ? ' / ' + pricing.freeInfants + 'I' : ''})</span><span class="font-semibold text-navy">${formatAED(pricing.activitiesTotal)}</span></div>`);
+        if (pricing.transfersTotal > 0) {
+          rows.push(`<div class="flex justify-between"><span class="text-slate-600">Private Transfers & Custom Extras</span><span class="font-semibold text-navy">${formatAED(pricing.transfersTotal)}</span></div>`);
+        }
+        if (state.hotel.enabled) {
+          rows.push(`<div class="flex justify-between"><span class="text-slate-600">Hotel Accommodation (${state.nights}N)</span><span class="font-semibold text-navy">${formatAED(pricing.hotelTotal)}</span></div>`);
+        }
+        if (state.flight.enabled) {
+          rows.push(`<div class="flex justify-between"><span class="text-slate-600">Flight Tickets</span><span class="font-semibold text-navy">${formatAED(pricing.flightTotal)}</span></div>`);
+        }
+        if (state.addPaymentFee) {
+          rows.push(`<div class="flex justify-between"><span class="text-slate-600">Payment Link Fee (3.5%)</span><span class="font-semibold text-navy">${formatAED(pricing.paymentFee)}</span></div>`);
+        }
+        breakupEl.innerHTML = rows.join('');
+      }
+
+      document.getElementById('prevGrandTotal').textContent = formatAED(pricing.grandTotal);
+      document.getElementById('prevPriceNote').textContent = state.addPaymentFee ? 'Inclusive of 3.5% payment link fee' : 'Total payable in AED';
+
+      // Inclusions / Exclusions / Terms
+      const renderLines = (id, text, extraLine) => {
+        const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+        if (extraLine) lines.push(extraLine);
+        document.getElementById(id).innerHTML = lines.map(l => `<li>${l}</li>`).join('');
+      };
+      renderLines('prevInclusions', document.getElementById('inclusionsText').value);
+      renderLines(
+        'prevExclusions',
+        document.getElementById('exclusionsText').value,
+        state.includeTourismDirham ? 'Excludes Tourism Dirham fee payable directly at hotel check-in (e.g., AED 15–20/room/night).' : null
+      );
+      renderLines('prevTerms', document.getElementById('termsText').value);
+    }
+
+    // =========================================================================
+    // 8. EXPORT TO MICROSOFT WORD (.DOC)
+    // =========================================================================
+    function exportToWord() {
+      const pricing = calculatePricing();
+      const durationLabel = `${state.nights} Night${state.nights !== 1 ? 's' : ''} / ${state.daysCount} Day${state.daysCount !== 1 ? 's' : ''}`;
+      const travelersLabel = `${state.adults} Adult${state.adults !== 1 ? 's' : ''}${state.children > 0 ? `, ${state.children} Child${state.children !== 1 ? 'ren' : ''} (Ages: ${state.childAges.join(', ')})` : ''}`;
+
+      const hotelHtml = state.hotel.enabled ? `
+        <table width="100%" cellpadding="10" cellspacing="0" style="border-collapse:collapse; margin-bottom:16px; border:1px solid #0D9488; background-color:#F0FDFA;">
+          <tr>
+            <td style="font-family:Arial,sans-serif; font-size:12px;">
+              <strong style="color:#0F2942; font-size:13px;">HOTEL ACCOMMODATION</strong><br/>
+              <strong>${state.hotel.name}</strong> &nbsp;|&nbsp; ${state.hotel.rooms} × ${state.hotel.roomType} &nbsp;|&nbsp; Meal Plan: <strong>${state.hotel.mealPlan}</strong><br/>
+              Check-in: ${formatDisplayDate(state.hotel.checkIn)} &nbsp;|&nbsp; Check-out: ${formatDisplayDate(state.hotel.checkOut)}
+            </td>
+          </tr>
+        </table>
+      ` : '';
+
+      const flightHtml = state.flight.enabled ? `
+        <table width="100%" cellpadding="10" cellspacing="0" style="border-collapse:collapse; margin-bottom:16px; border:1px solid #0F2942; background-color:#F8FAFC;">
+          <tr>
+            <td colspan="2" style="font-family:Arial,sans-serif; font-size:13px; font-weight:bold; color:#0F2942; border-bottom:1px solid #CBD5E1;">FLIGHT DETAILS</td>
+          </tr>
+          <tr>
+            <td width="50%" style="font-family:Arial,sans-serif; font-size:12px;">
+              <strong>Arrival:</strong> ${state.flight.arrNo}<br/>
+              ${state.flight.arrDetails}
+            </td>
+            <td width="50%" style="font-family:Arial,sans-serif; font-size:12px;">
+              <strong>Departure:</strong> ${state.flight.depNo}<br/>
+              ${state.flight.depDetails}
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="font-family:Arial,sans-serif; font-size:11px; color:#475569; border-top:1px solid #E2E8F0;">
+              Baggage Allowance: ${state.flight.baggage}
+            </td>
+          </tr>
+        </table>
+      ` : '';
+
+      const daysRows = state.days.map((day, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === state.days.length - 1;
+        const extras = [];
+        if (isFirst && state.flight.enabled) extras.push(`Arrival Flight: ${state.flight.arrNo} (${state.flight.arrDetails})`);
+        if (isFirst && state.hotel.enabled) extras.push(`Hotel Check-in: ${state.hotel.name} (${state.hotel.mealPlan})`);
+        if (isLast && state.hotel.enabled) extras.push(`Hotel Check-out: ${state.hotel.name}`);
+        if (isLast && state.flight.enabled) extras.push(`Departure Flight: ${state.flight.depNo} (${state.flight.depDetails})`);
+
+        const activitiesHtml = day.items.map(i => `• ${i.name}`).join('<br/>');
+        return `
+          <tr>
+            <td width="18%" valign="top" style="border:1px solid #CBD5E1; padding:8px; background-color:#F1F5F9; font-family:Arial,sans-serif; font-size:12px;">
+              <strong style="color:#0F2942;">Day ${day.dayNum}</strong><br/>
+              <span style="font-size:11px; color:#475569;">${formatDisplayDate(day.dateStr)}</span>
+              ${day.pickupTime ? `<br/><span style="font-size:10px; color:#0D9488;">Pickup: ${day.pickupTime}</span>` : ''}
+            </td>
+            <td width="82%" valign="top" style="border:1px solid #CBD5E1; padding:8px; font-family:Arial,sans-serif; font-size:12px;">
+              <strong style="color:#0F2942; font-size:13px;">${day.title}</strong><br/>
+              ${extras.length ? `<div style="font-size:11px; color:#0F766E; margin:4px 0;"><strong>${extras.join(' | ')}</strong></div>` : ''}
+              ${day.notes ? `<div style="font-size:11px; color:#475569; margin-bottom:4px;">${day.notes}</div>` : ''}
+              <div style="margin-top:4px; line-height:1.5;">${activitiesHtml || 'Leisure day'}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      let pricingRowsHtml = '';
+      if (!state.lumpSumOnly) {
+        pricingRowsHtml += `<tr><td style="padding:6px; border-bottom:1px solid #E2E8F0;">Tours & Activities</td><td align="right" style="padding:6px; border-bottom:1px solid #E2E8F0;">${formatAED(pricing.activitiesTotal)}</td></tr>`;
+        if (pricing.transfersTotal > 0) pricingRowsHtml += `<tr><td style="padding:6px; border-bottom:1px solid #E2E8F0;">Private Transfers & Custom Extras</td><td align="right" style="padding:6px; border-bottom:1px solid #E2E8F0;">${formatAED(pricing.transfersTotal)}</td></tr>`;
+        if (state.hotel.enabled) pricingRowsHtml += `<tr><td style="padding:6px; border-bottom:1px solid #E2E8F0;">Hotel Accommodation (${state.nights} Nights)</td><td align="right" style="padding:6px; border-bottom:1px solid #E2E8F0;">${formatAED(pricing.hotelTotal)}</td></tr>`;
+        if (state.flight.enabled) pricingRowsHtml += `<tr><td style="padding:6px; border-bottom:1px solid #E2E8F0;">Flight Tickets</td><td align="right" style="padding:6px; border-bottom:1px solid #E2E8F0;">${formatAED(pricing.flightTotal)}</td></tr>`;
+        if (state.addPaymentFee) pricingRowsHtml += `<tr><td style="padding:6px; border-bottom:1px solid #E2E8F0;">Payment Link Fee (3.5%)</td><td align="right" style="padding:6px; border-bottom:1px solid #E2E8F0;">${formatAED(pricing.paymentFee)}</td></tr>`;
+      }
+
+      const listToLi = (text, extra) => {
+        const arr = text.split('\n').map(s => s.trim()).filter(Boolean);
+        if (extra) arr.push(extra);
+        return arr.map(s => `<li>${s}</li>`).join('');
+      };
+
+      const docContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>${state.quoteTitle}</title></head>
+        <body style="font-family:Arial,sans-serif; color:#111111; margin:20px;">
+          <table width="100%" cellpadding="12" cellspacing="0" style="background-color:#FFFFFF; color:#111111; border-collapse:collapse; border-bottom:3px solid #E52020; margin-bottom:18px;">
+            <tr>
+              <td width="60%" valign="middle">
+                <img src="sidanatravels -l.png" alt="Sidana Travels" style="height:42px; width:auto;" /><br/>
+                <span style="font-size:11px; color:#555555; font-weight:bold;">Custom Inbound UAE Packages</span>
+              </td>
+              <td width="40%" align="right" valign="middle" style="font-size:11px; line-height:1.5; color:#333333;">
+                <strong style="color:#111111;">www.sidanatravels.com</strong><br/>
+                WhatsApp: +971585316520<br/>
+                Email: support@sidanatravels.com
+              </td>
+            </tr>
+          </table>
+
+          <h2 style="font-size:16px; color:#111111; margin:0 0 8px 0;">${state.quoteTitle}</h2>
+          <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse; border:1px solid #CBD5E1; background-color:#F7F7F8; margin-bottom:16px; font-size:12px;">
+            <tr>
+              <td width="50%"><strong>Guest Name:</strong> ${state.guestName || 'Valued Guest'}</td>
+              <td width="50%"><strong>Duration:</strong> ${durationLabel}</td>
+            </tr>
+            <tr>
+              <td><strong>Travel Dates:</strong> ${formatDisplayDate(state.arrivalDate)} – ${formatDisplayDate(state.departureDate)}</td>
+              <td><strong>Travelers:</strong> ${travelersLabel}</td>
+            </tr>
+          </table>
+
+          ${hotelHtml}
+          ${flightHtml}
+
+          <h3 style="font-size:14px; color:#111111; margin:14px 0 6px 0; border-bottom:2px solid #E52020; padding-bottom:4px;">DAY-WISE ITINERARY</h3>
+          <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; margin-bottom:18px;">
+            ${daysRows}
+          </table>
+
+          <h3 style="font-size:14px; color:#111111; margin:14px 0 6px 0;">PACKAGE PRICE SUMMARY (AED)</h3>
+          <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse; border:1px solid #111111; margin-bottom:18px; font-size:12px;">
+            ${pricingRowsHtml}
+            <tr style="background-color:#111111; color:#FFFFFF;">
+              <td style="padding:10px; font-size:14px; font-weight:bold;">GRAND TOTAL ${state.addPaymentFee ? '(Incl. 3.5% Payment Fee)' : ''}</td>
+              <td align="right" style="padding:10px; font-size:16px; font-weight:bold; color:#FF6B6B;">${formatAED(pricing.grandTotal)}</td>
+            </tr>
+          </table>
+
+          <h2 style="font-size:16px; color:#0F2942; margin:0 0 8px 0;">${state.quoteTitle}</h2>
+          <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse; border:1px solid #CBD5E1; background-color:#F8FAFC; margin-bottom:16px; font-size:12px;">
+            <tr>
+              <td width="50%"><strong>Guest Name:</strong> ${state.guestName || 'Valued Guest'}</td>
+              <td width="50%"><strong>Duration:</strong> ${durationLabel}</td>
+            </tr>
+            <tr>
+              <td><strong>Travel Dates:</strong> ${formatDisplayDate(state.arrivalDate)} – ${formatDisplayDate(state.departureDate)}</td>
+              <td><strong>Travelers:</strong> ${travelersLabel}</td>
+            </tr>
+          </table>
+
+          ${hotelHtml}
+          ${flightHtml}
+
+          <h3 style="font-size:14px; color:#0F2942; margin:14px 0 6px 0; border-bottom:2px solid #0D9488; padding-bottom:4px;">DAY-WISE ITINERARY</h3>
+          <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; margin-bottom:18px;">
+            ${daysRows}
+          </table>
+
+          <h3 style="font-size:14px; color:#0F2942; margin:14px 0 6px 0;">PACKAGE PRICE SUMMARY (AED)</h3>
+          <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse; border:1px solid #0F2942; margin-bottom:18px; font-size:12px;">
+            ${pricingRowsHtml}
+            <tr style="background-color:#0F2942; color:#FFFFFF;">
+              <td style="padding:10px; font-size:14px; font-weight:bold;">GRAND TOTAL ${state.addPaymentFee ? '(Incl. 3.5% Payment Fee)' : ''}</td>
+              <td align="right" style="padding:10px; font-size:16px; font-weight:bold; color:#5EEAD4;">${formatAED(pricing.grandTotal)}</td>
+            </tr>
+          </table>
+
+          <table width="100%" cellpadding="6" cellspacing="0" style="font-size:11px; color:#334155;">
+            <tr>
+              <td valign="top" width="50%">
+                <strong style="color:#0F2942;">INCLUSIONS</strong>
+                <ul style="margin:4px 0 10px 16px; padding:0;">${listToLi(document.getElementById('inclusionsText').value)}</ul>
+              </td>
+              <td valign="top" width="50%">
+                <strong style="color:#0F2942;">EXCLUSIONS</strong>
+                <ul style="margin:4px 0 10px 16px; padding:0;">${listToLi(document.getElementById('exclusionsText').value, state.includeTourismDirham ? 'Excludes Tourism Dirham fee payable directly at hotel check-in (e.g., AED 15–20/room/night).' : null)}</ul>
+              </td>
+            </tr>
+          </table>
+          <div style="font-size:11px; color:#475569; margin-top:8px; border-top:1px solid #CBD5E1; padding-top:8px;">
+            <strong style="color:#0F2942;">TERMS & CONDITIONS</strong>
+            <ul style="margin:4px 0 0 16px; padding:0;">${listToLi(document.getElementById('termsText').value)}</ul>
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', docContent], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (state.guestName || 'UAE_Package').replace(/[^a-zA-Z0-9]+/g, '_');
+      a.href = url;
+      a.download = `Sidana_Travels_${safeName}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Word document (.doc) downloaded successfully!');
+    }
+
+    // =========================================================================
+    // 9. COPY WHATSAPP SUMMARY (using execCommand for iFrame compatibility)
+    // =========================================================================
+    function copyWhatsAppSummary() {
+      const pricing = calculatePricing();
+      const lines = [
+        `✨ *SIDANA TRAVELS — Custom UAE Package* ✨`,
+        `👤 Guest: ${state.guestName || 'Valued Guest'}`,
+        `📅 Dates: ${formatDisplayDate(state.arrivalDate)} – ${formatDisplayDate(state.departureDate)} (${state.nights}N / ${state.daysCount}D)`,
+        `👥 Travelers: ${state.adults} Adult(s)${state.children ? `, ${state.children} Child(ren) [Ages: ${state.childAges.join(', ')}]` : ''}`,
+        ''
+      ];
+
+      if (state.hotel.enabled) {
+        lines.push(`🏨 *Hotel:* ${state.hotel.name} (${state.hotel.rooms}× ${state.hotel.roomType}, ${state.hotel.mealPlan})`);
+      }
+      if (state.flight.enabled) {
+        lines.push(`✈️ *Flights:* Arr ${state.flight.arrNo} | Dep ${state.flight.depNo} (${state.flight.baggage})`);
+      }
+      if (state.hotel.enabled || state.flight.enabled) lines.push('');
+
+      lines.push(`🗓️ *Day-Wise Itinerary:*`);
+      state.days.forEach(d => {
+        const acts = d.items.map(i => i.name).join(', ');
+        lines.push(`*Day ${d.dayNum}:* ${d.title}${acts ? ` — ${acts}` : ''}`);
+      });
+
+      lines.push('');
+      lines.push(`💰 *Total Package Price:* ${formatAED(pricing.grandTotal)}${state.addPaymentFee ? ' (incl. 3.5% card fee)' : ''}`);
+      if (state.includeTourismDirham) {
+        lines.push(`_Note: Excludes Tourism Dirham payable directly at hotel._`);
+      }
+      lines.push('');
+      lines.push(`🌐 www.sidanatravels.com | 📱 +971585316520 | ✉️ support@sidanatravels.com`);
+
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('WhatsApp summary copied to clipboard!');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION & EVENT BINDING
+    // =========================================================================
+    function init() {
+      // Set default dates (starts 14 days from today, 4 nights / 5 days)
+      const today = new Date();
+      today.setDate(today.getDate() + 14);
+      state.arrivalDate = today.toISOString().split('T')[0];
+      state.departureDate = addDays(state.arrivalDate, 4);
+      state.hotel.checkIn = state.arrivalDate;
+      state.hotel.checkOut = state.departureDate;
+
+      document.getElementById('arrivalDate').value = state.arrivalDate;
+      document.getElementById('departureDate').value = state.departureDate;
+      document.getElementById('hotelCheckIn').value = state.hotel.checkIn;
+      document.getElementById('hotelCheckOut').value = state.hotel.checkOut;
+
+      // Mobile tabs
+      const tabBuilder = document.getElementById('tabBuilder');
+      const tabPreview = document.getElementById('tabPreview');
+      const builderCol = document.getElementById('builderColumn');
+      const previewCol = document.getElementById('previewColumn');
+
+      tabBuilder.addEventListener('click', () => {
+        builderCol.classList.remove('hidden');
+        previewCol.classList.add('hidden');
+        tabBuilder.className = 'py-2 text-xs font-semibold rounded-lg bg-[#E52020] text-white shadow-sm transition';
+        tabPreview.className = 'py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-navy transition';
+      });
+
+      tabPreview.addEventListener('click', () => {
+        builderCol.classList.add('hidden');
+        previewCol.classList.remove('hidden');
+        tabPreview.className = 'py-2 text-xs font-semibold rounded-lg bg-[#E52020] text-white shadow-sm transition';
+        tabBuilder.className = 'py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-navy transition';
+      });
+
+      // Trip basic inputs
+      document.getElementById('guestName').addEventListener('input', e => { state.guestName = e.target.value; renderPreview(); });
+      document.getElementById('quoteTitle').addEventListener('input', e => { state.quoteTitle = e.target.value; renderPreview(); });
+      document.getElementById('arrivalDate').addEventListener('change', e => { state.arrivalDate = e.target.value; state.hotel.checkIn = e.target.value; syncDaysCount(); });
+      document.getElementById('departureDate').addEventListener('change', e => { state.departureDate = e.target.value; state.hotel.checkOut = e.target.value; syncDaysCount(); });
+
+      // Adults & Children steppers
+      const updateAdults = (val) => {
+        state.adults = Math.min(20, Math.max(1, val));
+        document.getElementById('adultsCount').value = state.adults;
+        renderPreview();
+      };
+      document.getElementById('adultsDec').addEventListener('click', () => updateAdults(state.adults - 1));
+      document.getElementById('adultsInc').addEventListener('click', () => updateAdults(state.adults + 1));
+      document.getElementById('adultsCount').addEventListener('change', e => updateAdults(parseInt(e.target.value, 10) || 1));
+
+      const updateChildren = (val) => {
+        state.children = Math.min(10, Math.max(0, val));
+        document.getElementById('childrenCount').value = state.children;
+        renderChildAges();
+        renderPreview();
+      };
+      document.getElementById('childrenDec').addEventListener('click', () => updateChildren(state.children - 1));
+      document.getElementById('childrenInc').addEventListener('click', () => updateChildren(state.children + 1));
+      document.getElementById('childrenCount').addEventListener('change', e => updateChildren(parseInt(e.target.value, 10) || 0));
+
+      // Policy toggles
+      document.getElementById('toggleLumpSum').addEventListener('change', e => { state.lumpSumOnly = e.target.checked; renderPreview(); });
+      document.getElementById('togglePaymentFee').addEventListener('change', e => { state.addPaymentFee = e.target.checked; renderPreview(); });
+      document.getElementById('toggleTourismDirham').addEventListener('change', e => { state.includeTourismDirham = e.target.checked; renderPreview(); });
+
+      // Hotel section toggle & inputs
+      document.getElementById('includeHotel').addEventListener('change', e => {
+        state.hotel.enabled = e.target.checked;
+        document.getElementById('hotelFields').classList.toggle('hidden', !e.target.checked);
+        const badge = document.getElementById('hotelBadge');
+        badge.textContent = e.target.checked ? 'Included' : 'Not Included';
+        badge.className = e.target.checked
+          ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal/15 text-teal-dark'
+          : 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        renderPreview();
+      });
+
+      document.getElementById('hotelName').addEventListener('input', e => { state.hotel.name = e.target.value; renderPreview(); });
+      document.getElementById('hotelRoomType').addEventListener('input', e => { state.hotel.roomType = e.target.value; renderPreview(); });
+      document.getElementById('hotelRooms').addEventListener('input', e => { state.hotel.rooms = parseInt(e.target.value, 10) || 1; renderPreview(); });
+      document.getElementById('hotelMealPlan').addEventListener('change', e => { state.hotel.mealPlan = e.target.value; renderPreview(); });
+      document.getElementById('hotelCheckIn').addEventListener('change', e => { state.hotel.checkIn = e.target.value; renderPreview(); });
+      document.getElementById('hotelCheckOut').addEventListener('change', e => { state.hotel.checkOut = e.target.value; renderPreview(); });
+      document.getElementById('hotelCostMode').addEventListener('change', e => {
+        state.hotel.costMode = e.target.value;
+        document.getElementById('hotelCostLabel').textContent = e.target.value === 'perNight' ? 'Per Room / Night (AED)' : 'Total Hotel Cost (AED)';
+        renderPreview();
+      });
+      document.getElementById('hotelCostValue').addEventListener('input', e => { state.hotel.costValue = Number(e.target.value) || 0; renderPreview(); });
+
+      // Flight section toggle & inputs
+      document.getElementById('includeFlight').addEventListener('change', e => {
+        state.flight.enabled = e.target.checked;
+        document.getElementById('flightFields').classList.toggle('hidden', !e.target.checked);
+        const badge = document.getElementById('flightBadge');
+        badge.textContent = e.target.checked ? 'Included' : 'Not Included';
+        badge.className = e.target.checked
+          ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-navy/15 text-navy'
+          : 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        renderPreview();
+      });
+
+      document.getElementById('flightArrNo').addEventListener('input', e => { state.flight.arrNo = e.target.value; renderPreview(); });
+      document.getElementById('flightArrDetails').addEventListener('input', e => { state.flight.arrDetails = e.target.value; renderPreview(); });
+      document.getElementById('flightDepNo').addEventListener('input', e => { state.flight.depNo = e.target.value; renderPreview(); });
+      document.getElementById('flightDepDetails').addEventListener('input', e => { state.flight.depDetails = e.target.value; renderPreview(); });
+      document.getElementById('flightBaggage').addEventListener('input', e => { state.flight.baggage = e.target.value; renderPreview(); });
+      document.getElementById('flightCost').addEventListener('input', e => { state.flight.cost = Number(e.target.value) || 0; renderPreview(); });
+
+      // Terms / Inclusions / Exclusions
+      ['inclusionsText', 'exclusionsText', 'termsText'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderPreview);
+      });
+
+      // Header buttons
+      document.getElementById('btnAutoGenerate').addEventListener('click', () => autoGenerateItinerary(true));
+      document.getElementById('btnAutoGenerateInline').addEventListener('click', () => autoGenerateItinerary(true));
+      document.getElementById('btnExportWord').addEventListener('click', exportToWord);
+      document.getElementById('btnCopyWhatsApp').addEventListener('click', copyWhatsAppSummary);
+      document.getElementById('btnPrintPdf').addEventListener('click', () => window.print());
+
+      // Initial render with sensible 4N/5D, 2 Adults, 1 Child (age 7) default
+      renderChildAges();
+      autoGenerateItinerary(false);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
